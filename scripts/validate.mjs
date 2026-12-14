@@ -25,6 +25,20 @@ for(const page of pages){
   assert.match(html,/<meta name="robots" content="noindex,follow">/,`Unapproved page must remain noindex: ${page.path}`);
   assert.match(html,new RegExp(`<title>${page.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')} \\| Comparateur Pro<\\/title>`),`Unique title missing on ${page.path}`);
 }
+const knownRoutes=new Set(pages.map(page=>page.path));
+let internalLinkCount=0;
+for(const page of pages){
+  const route=path.join(dist,page.path==='/'?'':page.path.slice(1),'index.html');
+  const html=await readFile(route,'utf8');
+  for(const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
+    const href=match[1].replaceAll('&amp;','&');
+    if(!href.startsWith('/')) continue;
+    let internal=new URL(href,'https://site.invalid').pathname;
+    if(internal.length>1&&internal.endsWith('/')) internal=internal.slice(0,-1);
+    assert.ok(knownRoutes.has(internal),`Broken internal link ${href} found on ${page.path}`);
+    internalLinkCount++;
+  }
+}
 for(const [routePath,reference] of Object.entries(legalReferences)){
   assert.ok(pages.some(page=>page.path===routePath),`Legal reference route missing: ${routePath}`);
   const route=path.join(dist,routePath.slice(1),'index.html');
@@ -40,4 +54,4 @@ for(const key of ['ltm_source','ltm_category','ltm_typ','gclid','msclkid']) asse
 const form=await readFile(path.join(root,'js/forms.js'),'utf8');
 assert.ok(form.includes('Demande non transmise'),'Form must not pretend CRM submission succeeded');
 assert.ok(!form.includes('fetch('),'No fictional CRM endpoint should be used');
-console.log(`Checks passed: ${pages.length} pages (${counts.P1} P1 / ${counts.P2} P2), ${navigation.length} navigation entries, all generated routes and required tracking keys present.`);
+console.log(`Checks passed: ${pages.length} pages (${counts.P1} P1 / ${counts.P2} P2), ${internalLinkCount} internal links, ${navigation.length} navigation entries, and required tracking keys.`);
