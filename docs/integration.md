@@ -41,6 +41,13 @@ L’ID GTM est vide par conception. Rien ne charge vers GA4/GTM tant que le cont
 - La décision doit distinguer pages éditoriales indexables, pages à enrichir, LP dédiées SEA, redirections et URLs canoniques.
 - Ne pas inclure les LP dans le sitemap automatiquement. Ne pas modifier d’URL SEA existante.
 
+## Références juridiques fournies par le client
+
+Les URL ci-dessous ont été fournies comme références et leur applicabilité au mini-site a été confirmée par le client. Elles sont proposées en lien depuis les routes juridiques correspondantes. Leur contenu n’a pas été téléchargé ni vérifié dans cet environnement; il n’est donc pas recopié. Confirmer que les textes sont à jour et couvrent précisément l’éditeur, les partenaires et les traitements de données avant publication.
+
+- Mentions légales : https://www.comparateurpro.fr/mentions-legales/
+- Confidentialité / données personnelles : https://www.comparateurpro.fr/politique-de-confidentialite-donnees-personnelles/
+
 ## Contrôles avant lancement
 
 1. Confronter les destinations SEA réelles aux 4 références du classeur; recenser les 68 rapprochements encore inconnus.

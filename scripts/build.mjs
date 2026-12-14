@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../data/pages.js';
+import { legalReferences } from '../data/legal-references.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -36,10 +37,11 @@ function staticMain(page) {
   const childPages=childrenOf(page);
   const childList=childPages.length?`<section class="section-block"><h2>Explorer les pages associées</h2><ul>${childPages.map(child=>`<li><a href="${esc(child.path)}">${esc(child.title)}</a> — ${esc(child.objective)}</li>`).join('')}</ul></section>`:'';
   const reference=page.seaUrl?`<p class="partner-route"><strong>Destination de campagne indiquée dans l’arborescence :</strong> <a href="${esc(page.seaUrl)}">Accéder à la page liée</a>. La destination et son formulaire restent à vérifier avant lancement.</p>`:'';
+  const legalReference=legalReferences[page.path]?`<p class="partner-route"><strong>Page de référence fournie :</strong> <a href="${esc(legalReferences[page.path].url)}">${esc(legalReferences[page.path].label)} ↗</a>. Vous avez confirmé que cette référence s’applique au mini-site. Son contenu n’est pas recopié ici; vérifier sa date de mise à jour et les détails avant publication.</p>`:'';
   const mainText=page.objective || `Repères pour comprendre ${page.title.toLowerCase()} et identifier les prochaines questions à poser.`;
   const next=page.path.startsWith('/contact/')?page.path:`/contact/diagnostic-assurances?besoin=${encodeURIComponent(page.title)}`;
   const details=childPages.length?'':`<section class="section-block"><h2>À clarifier avec l’assureur partenaire</h2><p>Les critères, garanties, exclusions et conditions dépendent de votre situation et des offres disponibles. Demandez les documents applicables avant toute décision.</p><details><summary>Quelles informations préparer ?</summary><p>Précisez votre activité, votre entreprise, le besoin et l’échéance. Les critères exacts sont à confirmer avec l’assureur partenaire.</p></details></section>`;
-  return `<main id="main" class="page-wrap" aria-labelledby="page-title"><section class="page-hero">${crumbs}<div class="page-hero-grid"><div class="page-hero-copy"><p class="eyebrow">${esc(page.type)} · ${esc(page.priority)}</p><h1 id="page-title">${esc(page.title)}</h1><p class="page-lede">${esc(mainText)}</p><p class="page-role-note">Comparateur Pro vous oriente vers des assureurs partenaires; il n’est pas assureur.</p><div class="hero-actions"><a class="button button-primary" href="${esc(next)}">${esc(page.cta)}</a><a class="button button-outline" href="/assurances">Parcourir les assurances</a></div></div></div></section>${childList}<section class="detail-layout"><div class="detail-main"><h2>Comprendre votre prochaine étape</h2><p>${esc(mainText)}</p><p>Les conditions et contrats sont définis par les assureurs partenaires. La disponibilité d’une solution ou l’aboutissement d’une demande ne sont pas garantis.</p>${reference}</div></section>${details}</main>`;
+  return `<main id="main" class="page-wrap" aria-labelledby="page-title"><section class="page-hero">${crumbs}<div class="page-hero-grid"><div class="page-hero-copy"><p class="eyebrow">${esc(page.type)} · ${esc(page.priority)}</p><h1 id="page-title">${esc(page.title)}</h1><p class="page-lede">${esc(mainText)}</p><p class="page-role-note">Comparateur Pro vous oriente vers des assureurs partenaires; il n’est pas assureur.</p><div class="hero-actions"><a class="button button-primary" href="${esc(next)}">${esc(page.cta)}</a><a class="button button-outline" href="/assurances">Parcourir les assurances</a></div></div></div></section>${childList}<section class="detail-layout"><div class="detail-main"><h2>Comprendre votre prochaine étape</h2><p>${esc(mainText)}</p><p>Les conditions et contrats sont définis par les assureurs partenaires. La disponibilité d’une solution ou l’aboutissement d’une demande ne sont pas garantis.</p>${reference}${legalReference}</div></section>${details}</main>`;
 }
 
 for (const page of pages) {

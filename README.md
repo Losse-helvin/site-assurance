@@ -36,6 +36,7 @@ PUBLIC_ORIGIN=https://domaine-confirme.example npm run build
 - `data/pages.js` : export des 111 pages de la feuille Excel (hiérarchie, URL, priorité, contenu fourni, CTA, LP SEA, statut, SEO).
 - `scripts/sync-pages-from-xlsx.py` : synchronisation reproductible de `data/pages.js` depuis le classeur (outil éditorial optionnel; `python -m pip install -r scripts/requirements-xlsx-sync.txt`).
 - `data/navigation.js` : navigation principale et sélections du méga-menu.
+- `data/legal-references.js` : liens juridiques fournis par le client, sans copie du contenu.
 - `img/logo-comparateur-pro.png` : logo fourni par le client.
 - `scripts/build.mjs` : export statique, métadonnées, robots, sitemap et manifeste.
 - `scripts/dev-server.mjs` : serveur local de prévisualisation sur `0.0.0.0`.

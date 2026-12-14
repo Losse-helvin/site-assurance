@@ -8,6 +8,7 @@
 - Requêtes HTTP de recette sur accueil, hubs assurances/métiers/entreprise/besoins/conseils, une page produit, une page métier, formulaire diagnostic/rappel et page légale : 200.
 - URL inconnue : 404.
 - Route avec `ltm_source`, `ltm_category` et `ltm_typ` : servie et maintenue non indexable.
+- Les deux pages juridiques fournies et confirmées applicables par le client sont liées depuis leurs routes internes; leurs contenus distants ne sont pas copiés ni déclarés vérifiés.
 - Build sans chargement de dépendances npm tierces; logo chargé depuis le dossier local.
 
 ## À réaliser avant production

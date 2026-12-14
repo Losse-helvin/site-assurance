@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../data/pages.js';
 import { navigation } from '../data/navigation.js';
+import { legalReferences } from '../data/legal-references.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist');
 await access(path.join(dist,'404.html'));
@@ -23,6 +24,12 @@ for(const page of pages){
   assert.match(html,/<h1(?:\s[^>]*)?>/,`Missing semantic H1 for ${page.path}`);
   assert.match(html,/<meta name="robots" content="noindex,follow">/,`Unapproved page must remain noindex: ${page.path}`);
   assert.match(html,new RegExp(`<title>${page.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')} \\| Comparateur Pro<\\/title>`),`Unique title missing on ${page.path}`);
+}
+for(const [routePath,reference] of Object.entries(legalReferences)){
+  assert.ok(pages.some(page=>page.path===routePath),`Legal reference route missing: ${routePath}`);
+  const route=path.join(dist,routePath.slice(1),'index.html');
+  const html=await readFile(route,'utf8');
+  assert.ok(html.includes(reference.url),`Supplied legal reference is not linked from ${routePath}`);
 }
 for(const item of navigation){
   assert.ok(pages.some(page=>page.path===item.href),`Unknown navigation route ${item.href}`);
