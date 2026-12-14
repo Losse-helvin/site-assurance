@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../data/pages.js';
 import { navigation } from '../data/navigation.js';
+import { legalReferences } from '../data/legal-references.js';
+import { legalContent } from '../data/legal-content.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist');
 await access(path.join(dist,'404.html'));
@@ -24,6 +26,30 @@ for(const page of pages){
   assert.match(html,/<meta name="robots" content="noindex,follow">/,`Unapproved page must remain noindex: ${page.path}`);
   assert.match(html,new RegExp(`<title>${page.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')} \\| Comparateur Pro<\\/title>`),`Unique title missing on ${page.path}`);
 }
+const knownRoutes=new Set(pages.map(page=>page.path));
+let internalLinkCount=0;
+for(const page of pages){
+  const route=path.join(dist,page.path==='/'?'':page.path.slice(1),'index.html');
+  const html=await readFile(route,'utf8');
+  for(const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
+    const href=match[1].replaceAll('&amp;','&');
+    if(!href.startsWith('/')) continue;
+    let internal=new URL(href,'https://site.invalid').pathname;
+    if(internal.length>1&&internal.endsWith('/')) internal=internal.slice(0,-1);
+    assert.ok(knownRoutes.has(internal),`Broken internal link ${href} found on ${page.path}`);
+    internalLinkCount++;
+  }
+}
+for(const [routePath,reference] of Object.entries(legalReferences)){
+  assert.ok(pages.some(page=>page.path===routePath),`Legal reference route missing: ${routePath}`);
+  const route=path.join(dist,routePath.slice(1),'index.html');
+  const html=await readFile(route,'utf8');
+  assert.ok(html.includes(reference.url),`Supplied legal reference is not linked from ${routePath}`);
+  assert.equal(legalContent[routePath]?.source,reference.url,`Legal source URL mismatch: ${routePath}`);
+  assert.ok(html.includes(legalContent[routePath].summary),`Legal summary missing: ${routePath}`);
+  const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]));
+  for(const match of html.matchAll(/<a\b[^>]*href="#([^"]+)"/g)) assert.ok(ids.has(match[1]),`Broken legal anchor #${match[1]} in ${routePath}`);
+}
 for(const item of navigation){
   assert.ok(pages.some(page=>page.path===item.href),`Unknown navigation route ${item.href}`);
   for(const group of item.groups) for(const [,href] of group.links) assert.ok(pages.some(page=>page.path===href),`Unknown menu link ${href}`);
@@ -33,4 +59,4 @@ for(const key of ['ltm_source','ltm_category','ltm_typ','gclid','msclkid']) asse
 const form=await readFile(path.join(root,'js/forms.js'),'utf8');
 assert.ok(form.includes('Demande non transmise'),'Form must not pretend CRM submission succeeded');
 assert.ok(!form.includes('fetch('),'No fictional CRM endpoint should be used');
-console.log(`Checks passed: ${pages.length} pages (${counts.P1} P1 / ${counts.P2} P2), ${navigation.length} navigation entries, all generated routes and required tracking keys present.`);
+console.log(`Checks passed: ${pages.length} pages (${counts.P1} P1 / ${counts.P2} P2), ${internalLinkCount} internal links, ${navigation.length} navigation entries, and required tracking keys.`);

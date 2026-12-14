@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../data/pages.js';
+import { legalContent } from '../data/legal-content.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -25,6 +26,11 @@ function staticMain(page) {
   if (page.path === '/') {
     const universes=['/assurances/activite-professionnelle','/assurances/protection-sociale','/assurances/epargne-retraite'].map(path=>pages.find(p=>p.path===path)).filter(Boolean);
     return `<main id="main" class="page-wrap" aria-labelledby="page-title"><section class="home-hero"><div class="hero-copy"><p class="eyebrow">Comparateur Pro · service d’orientation</p><h1 id="page-title">Votre activité mérite une assurance qui lui ressemble.</h1><p class="hero-lede">Explorez vos besoins et soyez orienté vers des assureurs partenaires. Les offres et conditions sont définies par ces assureurs.</p><div class="hero-actions"><a class="button button-primary" href="/assurances">Explorer les assurances</a><a class="button button-outline" href="/contact/diagnostic-assurances">Commencer le diagnostic</a></div><p class="hero-disclaimer">Comparateur Pro est un service d’orientation et de mise en relation, pas un assureur.</p></div></section><section class="section-block"><h2>Trois univers professionnels</h2><div class="universe-grid">${universes.map((p,i)=>`<article class="universe-card universe-${i+1}"><span class="universe-number">0${i+1}</span><div><h3><a href="${esc(p.path)}">${esc(p.title)}</a></h3><p>${esc(p.objective)}</p></div></article>`).join('')}</div></section><section class="section-block"><h2>Commencer par votre métier ou votre situation</h2><p><a href="/metiers">Parcourir les métiers</a> · <a href="/entreprises">Choisir mon profil d’entreprise</a> · <a href="/besoins">Parcourir les besoins</a> · <a href="/conseils">Voir les conseils</a></p></section></main>`;
+  }
+  const legal=legalContent[page.path];
+  if(legal){
+    const breadcrumb=`<nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span aria-hidden="true">/</span><a href="/informations">Informations</a><span aria-hidden="true">/</span><span aria-current="page">${esc(legal.title)}</span></nav>`;
+    return `<main id="main" class="page-wrap" aria-labelledby="page-title"><section class="legal-hero">${breadcrumb}<p class="eyebrow">${esc(legal.eyebrow)}</p><h1 id="page-title">${esc(legal.title)}</h1><p class="legal-summary-text">${esc(legal.summary)}</p><p class="legal-source">Version indiquée : ${esc(legal.updated)} · <a href="${esc(legal.source)}">Consulter la page source ↗</a></p></section><article class="legal-document">${legal.html}</article></main>`;
   }
   const crumbItems=[{label:'Accueil',href:'/'}];
   for(let i=0;i<page.trail.length;i++){

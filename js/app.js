@@ -1,5 +1,6 @@
 import { pages } from '../data/pages.js';
 import { navigation } from '../data/navigation.js';
+import { legalContent } from '../data/legal-content.js';
 import { bindNavigation } from './navigation.js';
 import { mountLeadForm } from './forms.js';
 import { captureCampaignParams, preserveCampaignParams, trackEvent, enableTagManagerAfterConsent } from './tracking.js';
@@ -134,6 +135,8 @@ function pageContent(item) {
   const children = findChildren(item);
   const formRoute = ['/contact/devis','/contact/rappel','/contact/diagnostic-assurances'].includes(item.path);
   if (formRoute) return `${pageIntro(item)}<section class="section-block form-section" id="request-form"><div id="lead-form-root"></div></section>${item.path==='/contact/diagnostic-assurances' ? questionBlock(item) : ''}`;
+  const legal = legalContent[item.path];
+  if (legal) return `<section class="legal-hero">${breadCrumb(item)}<p class="eyebrow">${esc(legal.eyebrow)}</p><h1>${esc(legal.title)}</h1><p class="legal-summary-text">${esc(legal.summary)}</p><p class="legal-source">Version indiquée : ${esc(legal.updated)} · <a href="${safeHref(legal.source)}">Consulter la page source ↗</a></p></section><article class="legal-document">${legal.html}</article>`;
   if (item.path.startsWith('/informations/') || item.path.startsWith('/assistance/')) {
     return `${pageIntro(item)}<section class="info-panel"><p class="eyebrow">Information à valider</p><h2>Cette page doit refléter le fonctionnement réel du service.</h2><p>${esc(item.objective || 'Les coordonnées, modalités et responsabilités associées à cette demande doivent être confirmées avant publication.')}</p><p>Les informations métier ou juridiques ne sont pas complétées ici par hypothèse. Elles seront intégrées après validation par les personnes responsables.</p>${link('/assistance/nous-contacter','Voir les informations de contact <span aria-hidden="true">→</span>','button button-outline')}</section>${relatedSection(item)}`;
   }
