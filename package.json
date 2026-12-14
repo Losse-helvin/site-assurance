@@ -1,0 +1,12 @@
+{
+  "name": "comparateur-pro-mini-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "check": "node scripts/validate.mjs",
+    "export:url-map": "node scripts/export-url-map.mjs"
+  }
+}
