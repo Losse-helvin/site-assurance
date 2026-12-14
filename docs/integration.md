@@ -43,7 +43,7 @@ L’ID GTM est vide par conception. Rien ne charge vers GA4/GTM tant que le cont
 
 ## Références juridiques fournies par le client
 
-Les URL ci-dessous ont été fournies comme références et leur applicabilité au mini-site a été confirmée par le client. Elles sont proposées en lien depuis les routes juridiques correspondantes. Leur contenu n’a pas été téléchargé ni vérifié dans cet environnement; il n’est donc pas recopié. Confirmer que les textes sont à jour et couvrent précisément l’éditeur, les partenaires et les traitements de données avant publication.
+Les URL ci-dessous ont été fournies comme références et leur applicabilité au mini-site a été confirmée par le client. Le texte qu’il a collé a été transcrit dans les deux routes internes avec la structure, les titres, coordonnées, durées, bases légales et liens fournis; les liens internes vers les deux pages juridiques pointent désormais vers les routes du mini-site. Le contenu n’a pas été vérifié contre la version en ligne. Avant toute mise en production, confirmer l’actualité des informations et la concordance de chaque traitement décrit avec les fonctionnalités réellement actives (notamment formulaires, partenaires, cookies, appels et retours CRM).
 
 - Mentions légales : https://www.comparateurpro.fr/mentions-legales/
 - Confidentialité / données personnelles : https://www.comparateurpro.fr/politique-de-confidentialite-donnees-personnelles/

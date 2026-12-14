@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { pages } from '../data/pages.js';
 import { navigation } from '../data/navigation.js';
 import { legalReferences } from '../data/legal-references.js';
+import { legalContent } from '../data/legal-content.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist');
 await access(path.join(dist,'404.html'));
@@ -44,6 +45,10 @@ for(const [routePath,reference] of Object.entries(legalReferences)){
   const route=path.join(dist,routePath.slice(1),'index.html');
   const html=await readFile(route,'utf8');
   assert.ok(html.includes(reference.url),`Supplied legal reference is not linked from ${routePath}`);
+  assert.equal(legalContent[routePath]?.source,reference.url,`Legal source URL mismatch: ${routePath}`);
+  assert.ok(html.includes(legalContent[routePath].summary),`Legal summary missing: ${routePath}`);
+  const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]));
+  for(const match of html.matchAll(/<a\b[^>]*href="#([^"]+)"/g)) assert.ok(ids.has(match[1]),`Broken legal anchor #${match[1]} in ${routePath}`);
 }
 for(const item of navigation){
   assert.ok(pages.some(page=>page.path===item.href),`Unknown navigation route ${item.href}`);

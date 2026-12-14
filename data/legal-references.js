@@ -2,10 +2,10 @@
 export const legalReferences = {
   '/informations/mentions-legales': {
     label: 'Consulter les mentions légales de Comparateur Pro',
-    url: 'https://www.comparateurpro.fr/mentions-legales/'
+    url: 'https://www.comparateurpro.fr/mentions-legales/mentions-legales.html'
   },
   '/informations/confidentialite': {
     label: 'Consulter la politique de confidentialité et données personnelles',
-    url: 'https://www.comparateurpro.fr/politique-de-confidentialite-donnees-personnelles/'
+    url: 'https://www.comparateurpro.fr/mentions-legales/politique-de-confidentialite-donnees-personnelles.html'
   }
 };
